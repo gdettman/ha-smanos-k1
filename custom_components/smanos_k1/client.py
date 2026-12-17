@@ -291,6 +291,7 @@ class SmanosK1MqttClient:
         email: str,
         on_state_change: Callable[[], None],
         on_new_accessory: Callable[[K1Accessory], None],
+        on_auth_error: Callable[[], None] | None = None,
     ) -> None:
         self.device_id = device_id
         self.broker_host = broker_host
@@ -301,6 +302,7 @@ class SmanosK1MqttClient:
         self.email = email
         self._on_state_change = on_state_change
         self._on_new_accessory = on_new_accessory
+        self._on_auth_error = on_auth_error
 
         self.app_client_id = f"android_{random.randint(100_000, 999_999)}"
         self.state = K1State()
@@ -381,6 +383,17 @@ class SmanosK1MqttClient:
             qos=0,
         )
 
+    @staticmethod
+    def is_auth_failure(reason_code: Any) -> bool:
+        """Return True when a paho-mqtt reason code indicates bad/expired credentials."""
+        if reason_code is None:
+            return False
+        val = getattr(reason_code, "value", reason_code)
+        if val in (4, 5, 134, 135):
+            return True
+        text = str(reason_code).lower()
+        return any(k in text for k in ("not authorized", "bad user name", "bad username"))
+
     def _handle_connect(
         self,
         client: mqtt.Client,
@@ -389,6 +402,17 @@ class SmanosK1MqttClient:
         reason_code: Any,
         properties: Any = None,
     ) -> None:
+        if self.is_auth_failure(reason_code):
+            _LOGGER.warning(
+                "Smanos K1 MQTT auth failed for %s (rc=%s); requesting token refresh",
+                self.device_id,
+                reason_code,
+            )
+            self.state.online = False
+            self._on_state_change()
+            if self._on_auth_error is not None:
+                self._on_auth_error()
+            return
         _LOGGER.info(
             "Connected to Smanos K1 MQTT %s:%d for %s (rc=%s)",
             self.broker_host,
@@ -413,6 +437,8 @@ class SmanosK1MqttClient:
         _LOGGER.warning("Disconnected from Smanos K1 MQTT for %s (rc=%s)", self.device_id, reason_code)
         self.state.online = False
         self._on_state_change()
+        if self.is_auth_failure(reason_code) and self._on_auth_error is not None:
+            self._on_auth_error()
 
     def _handle_message(self, client: mqtt.Client, userdata: Any, msg: mqtt.MQTTMessage) -> None:
         payload_str = msg.payload.decode("utf-8", errors="replace")

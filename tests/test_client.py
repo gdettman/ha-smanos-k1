@@ -152,6 +152,13 @@ class TestSmanosK1Client(unittest.TestCase):
         self.assertEqual(c.state.last_event_summary, "Disarmed (user@example.com)")
         self.assertEqual(c.state.last_event_attrs["event_name"], "Disarmed")
 
+    def test_auth_failure_detection(self) -> None:
+        self.assertTrue(client_mod.SmanosK1MqttClient.is_auth_failure(5))
+        self.assertTrue(client_mod.SmanosK1MqttClient.is_auth_failure("Not authorized"))
+        self.assertTrue(client_mod.SmanosK1MqttClient.is_auth_failure("Bad user name or password"))
+        self.assertFalse(client_mod.SmanosK1MqttClient.is_auth_failure(0))
+        self.assertFalse(client_mod.SmanosK1MqttClient.is_auth_failure("Success"))
+
 
 if __name__ == "__main__":
     unittest.main()
