@@ -135,6 +135,23 @@ class TestSmanosK1Client(unittest.TestCase):
         )
         self.assertFalse(c.state.online)
 
+        # /set/101 push event decoding
+        c.process_payload(
+            "00s/01/x/300/0100100001/set/101",
+            json.dumps(
+                {
+                    "message": {
+                        "response": {
+                            "itemName": "user@example.com",
+                            "itemEvent": "12",
+                        }
+                    }
+                }
+            ),
+        )
+        self.assertEqual(c.state.last_event_summary, "Disarmed (user@example.com)")
+        self.assertEqual(c.state.last_event_attrs["event_name"], "Disarmed")
+
 
 if __name__ == "__main__":
     unittest.main()

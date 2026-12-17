@@ -21,6 +21,7 @@ from .const import (
     APP_VERSION,
     BOOTSTRAP_HOST,
     DCID_CUSTOMER,
+    ITEM_EVENT_NAMES,
     SCENE_DISARM,
 )
 
@@ -76,6 +77,17 @@ class K1State:
     accessories: dict[str, K1Accessory] = field(default_factory=dict)
     last_event_summary: str | None = None
     last_event_attrs: dict[str, Any] = field(default_factory=dict)
+
+
+def decode_item_event(raw_event: str) -> str:
+    """Decode a numeric Smanos itemEvent code into a human-readable label."""
+    if not raw_event:
+        return ""
+    try:
+        code = int(raw_event)
+    except ValueError:
+        return raw_event
+    return ITEM_EVENT_NAMES.get(code, f"Event {code}")
 
 
 def escape_smanos_token(token: str) -> str:
@@ -443,12 +455,20 @@ class SmanosK1MqttClient:
 
         # /set/101 alarm or sensor push event
         if topic.endswith("/101") or "itemEvent" in resp:
-            item_name = str(resp.get("itemName") or "K1 Event")
-            item_event = str(resp.get("itemEvent", "")).strip()
-            self.state.last_event_summary = (
-                f"{item_name} ({item_event})" if item_event else item_name
-            )[:255]
-            self.state.last_event_attrs = resp
+            item_name = str(resp.get("itemName") or "K1 Event").strip()
+            raw_event = str(resp.get("itemEvent", "")).strip()
+            event_label = decode_item_event(raw_event)
+            if event_label and item_name:
+                summary = f"{event_label} ({item_name})"
+            elif event_label:
+                summary = event_label
+            else:
+                summary = item_name
+            attrs = dict(resp)
+            if event_label:
+                attrs["event_name"] = event_label
+            self.state.last_event_summary = summary[:255]
+            self.state.last_event_attrs = attrs
             self._on_state_change()
             self.request_refresh()
             return

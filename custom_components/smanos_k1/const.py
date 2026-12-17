@@ -47,3 +47,38 @@ FUNC_SIREN = "CS"
 FUNC_KEYPAD = "KP"
 FUNC_WATER = "SW"
 FUNC_SMOKE = "SS"
+
+ITEM_EVENT_NAMES: dict[int, str] = {
+    **{i: "Alarm" for i in range(0, 11)},
+    11: "SOS Alarm",
+    12: "Disarmed",
+    13: "Armed Away",
+    14: "Armed Home",
+    15: "Tamper",
+    16: "Low Battery",
+    17: "Duress Alarm",
+    18: "Offline",
+    19: "Line Cut Alarm",
+    20: "Power Disconnected",
+    21: "Power Connected",
+    22: "Beyond Limit",
+    23: "Above Limit",
+    24: "Below Limit",
+    25: "Deviation",
+    26: "Abnormal",
+    27: "Schedule",
+    28: "Alarm",
+    29: "Guarding",
+    30: "Opened",
+    31: "Closed",
+    32: "On",
+    33: "Off",
+    34: "Reminder",
+    **{i: "Alarm" for i in range(35, 40)},
+    40: "Smoke Detected",
+    41: "Test Alarm",
+    42: "Fault",
+    43: "End of Life",
+    44: "Interference Detected",
+}
+
