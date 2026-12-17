@@ -1,0 +1,11 @@
+{
+  "domain": "smanos_k1",
+  "name": "Smanos K1",
+  "codeowners": ["@gdettman"],
+  "config_flow": true,
+  "documentation": "https://github.com/gdettman/ha-smanos-k1",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/gdettman/ha-smanos-k1/issues",
+  "requirements": ["paho-mqtt>=2.0.0"],
+  "version": "0.1.0"
+}

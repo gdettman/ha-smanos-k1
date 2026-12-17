@@ -1,0 +1,62 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Smanos K1 Connection Mode",
+        "description": "Choose how Home Assistant should connect to your Smanos K1/K2 hub.",
+        "menu_options": {
+          "cloud": "Smanos Cloud (keeps smanos Home phone app working)",
+          "local": "Local MQTT Broker (DNS-redirected hub, zero cloud)"
+        }
+      },
+      "cloud": {
+        "title": "Smanos Cloud Account",
+        "description": "Enter your smanos Home account credentials. A dedicated shared account is recommended so your phone app stays signed in.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "allow_control": "Allow arming/disarming from Home Assistant"
+        }
+      },
+      "select_hub": {
+        "title": "Select Smanos Hub",
+        "data": {
+          "device_id": "Hub"
+        }
+      },
+      "local": {
+        "title": "Local MQTT Broker",
+        "description": "Connect to a local MQTT broker receiving traffic from a DNS-redirected Smanos K1 hub.",
+        "data": {
+          "device_id": "Hub Device ID (gid)",
+          "local_host": "MQTT Broker Host",
+          "local_port": "MQTT Broker Port",
+          "local_tls": "Use TLS",
+          "local_username": "Username (optional)",
+          "local_password": "Password (optional)",
+          "allow_control": "Allow arming/disarming from Home Assistant"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Invalid Smanos email or password.",
+      "cannot_connect": "Unable to reach the Smanos server.",
+      "no_devices": "No Smanos K1/K2 hubs found on this account.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Smanos hub is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Smanos K1 Options",
+        "data": {
+          "allow_control": "Allow arming/disarming from Home Assistant",
+          "poll_interval": "Periodic device refresh interval (seconds, 0 to disable)"
+        }
+      }
+    }
+  }
+}
